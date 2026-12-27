@@ -1,0 +1,25 @@
+name: Build Watt Meter APK
+on:
+  workflow_dispatch:
+  push:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o WattMeter.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+      - run: gradle assembleDebug --stacktrace
+        working-directory: WattMeter
+      - run: cp WattMeter/app/build/outputs/apk/debug/app-debug.apk WattMeter.apk
+      - run: gh release create "build-${{ github.run_number }}" WattMeter.apk --title "Watt Meter build ${{ github.run_number }}" --notes "Download WattMeter.apk and install."
+        env:
+          GH_TOKEN: ${{ github.token }}
